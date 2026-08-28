@@ -87,6 +87,8 @@ Doors are interactive actors with a **Press E** proximity prompt. Prompt widgets
 
 The build opens on a logo card driven from the player controller chain (`BP_FirstPersonGameMode` → `BP_FirstPersonPlayerController` → `WBP_IntroLogo`), over a looping piano score. A dedicated exit actor closes the presentation cleanly.
 
+The logo belongs to our team: Archeva Interactives
+
 ---
 
 ## Technical overview
@@ -193,7 +195,6 @@ Notes on what turned out to be load-bearing despite looking like template leftov
 |---|---|
 | `W` `A` `S` `D` | Move |
 | Mouse | Look |
-| `Space` | Jump |
 | `E` | Interact — doors, room alternatives |
 | `L` | Open the light controller |
 
