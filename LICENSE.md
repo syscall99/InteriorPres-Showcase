@@ -12,7 +12,7 @@ attribution.
 
 ## Media
 
-Screenshots and walkthrough GIFs depict the running InteriorPres build and are
+The walkthrough clips depict the running InteriorPres build and are
 published for portfolio purposes. They are © the project author. Please ask
 before reusing them elsewhere.
 
@@ -31,7 +31,7 @@ First-person arms and the mannequin rig are Epic Games' Unreal Engine template
 content, used under the Unreal Engine EULA.
 
 Rights to all third-party content remain with their respective authors under
-their original licences. Their appearance in a captured GIF is not a grant of any
+their original licences. Their appearance in a captured clip is not a grant of any
 right to those assets.
 
 ---

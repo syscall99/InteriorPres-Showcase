@@ -1,0 +1,10 @@
+# Raw screen captures from tools/capture-media.ps1. Only the exported
+# media/clips/*.webp is committed.
+captures/
+
+# Local-only stills. Nothing in this repository links to them by design.
+media/screenshots/
+
+# The original GIF exports, kept on disk for re-encoding but no longer
+# committed. media/clips/*.webp replaced them at roughly a tenth of the size.
+media/gifs/

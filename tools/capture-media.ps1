@@ -1,18 +1,23 @@
 <#
 .SYNOPSIS
-    Records the running InteriorPres build and exports optimised GIFs and stills
-    for the showcase repository.
+    Records the running InteriorPres build and exports optimised animated WebP
+    clips and stills for the showcase repository.
 
 .DESCRIPTION
-    Wraps ffmpeg's gdigrab capture and a two-pass palettegen/paletteuse GIF
-    encode. Raw clips are written to captures/ (gitignored); exported media
-    lands in media/gifs/ and media/screenshots/.
+    Wraps ffmpeg's gdigrab capture and a libwebp_anim encode. Raw clips are
+    written to captures/ (gitignored); exported media lands in media/clips/
+    and media/screenshots/.
+
+    Animated WebP replaced GIF here. GIF's 256-colour palette forced either
+    heavy banding on the soft Lumen gradients this project exists to show, or
+    files in the 10-30 MB range. WebP carries full colour at roughly a tenth
+    of the size, and GitHub renders it inline from plain ![](path) markdown.
 
     Requires ffmpeg on PATH.
 
 .PARAMETER Mode
     Record  - capture a clip to captures/<Name>.mp4
-    Convert - convert captures/<Name>.mp4 to media/gifs/<Name>.gif
+    Convert - convert captures/<Name>.mp4 to media/clips/<Name>.webp
     Both    - record then convert
     Stills  - extract JPEG frames from captures/<Name>.mp4 at -Timestamps
 
@@ -31,10 +36,15 @@
     capture the full screen instead.
 
 .PARAMETER Width
-    Output width in pixels for GIF/stills. Height follows the aspect ratio.
+    Output width in pixels for the clip/stills. Height follows the aspect ratio.
+    Default 720, matching the clips committed in media/clips/.
 
 .PARAMETER Fps
-    Output frame rate for the GIF. 15 is a good balance; 12 for long clips.
+    Output frame rate for the clip. 15 is a good balance; 12 for long clips.
+
+.PARAMETER Quality
+    libwebp quality, 0 (worst) .. 100 (best). 75 holds the gradients without
+    bloating the file; drop to 60 on a long clip before you touch -Fps.
 
 .PARAMETER Timestamps
     Comma-separated seconds to pull stills from, e.g. 2.0,7.5,14.0
@@ -57,12 +67,13 @@ param(
     [int]    $Seconds    = 12,
     [int]    $Delay      = 5,
     [string] $Window     = 'InteriorPres',
-    [int]    $Width      = 960,
+    [int]    $Width      = 720,
     [int]    $Fps        = 15,
     [double[]] $Timestamps = @(),
 
-    # GIF tuning. Lower MaxColors and a coarser dither shrink the file.
-    [int]    $MaxColors  = 192,
+    # WebP tuning. Lower Quality shrinks the file; 0 (worst) .. 100 (best).
+    [ValidateRange(0, 100)]
+    [int]    $Quality    = 75,
     [int]    $JpegQuality = 3   # ffmpeg -q:v, 2 (best) .. 31 (worst)
 )
 
@@ -71,10 +82,10 @@ $ErrorActionPreference = 'Stop'
 # --- Paths -----------------------------------------------------------------
 $repoRoot    = Split-Path -Parent $PSScriptRoot
 $captureDir  = Join-Path $repoRoot 'captures'
-$gifDir      = Join-Path $repoRoot 'media\gifs'
+$clipDir     = Join-Path $repoRoot 'media\clips'
 $shotDir     = Join-Path $repoRoot 'media\screenshots'
 
-foreach ($d in @($captureDir, $gifDir, $shotDir)) {
+foreach ($d in @($captureDir, $clipDir, $shotDir)) {
     if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d | Out-Null }
 }
 
@@ -122,38 +133,31 @@ function Start-Recording {
     Write-Host "Recorded $([math]::Round((Get-Item $clip).Length / 1MB, 1)) MB" -ForegroundColor Green
 }
 
-# --- Convert to GIF --------------------------------------------------------
-function Convert-ToGif {
+# --- Convert to animated WebP ----------------------------------------------
+function Convert-ToWebp {
     if (-not (Test-Path $clip)) { throw "No clip at $clip. Record it first." }
 
-    $palette = Join-Path $env:TEMP "$Name-palette.png"
-    $gif     = Join-Path $gifDir "$Name.gif"
-    $scale   = "fps=$Fps,scale=${Width}:-2:flags=lanczos"
+    $webp = Join-Path $clipDir "$Name.webp"
 
-    # Pass 1 - build a palette from the whole clip. stats_mode=diff weights
-    # colours toward the parts of the frame that actually change, which is
-    # what you want for a mostly-static interior.
+    # Single pass. Unlike GIF there is no palette to build - WebP keeps full
+    # colour, so the soft Lumen gradients survive without dithering. -loop 0
+    # loops forever, matching the GIF behaviour readers expect.
     Invoke-Ffmpeg @(
         '-y', '-i', $clip
-        '-vf', "$scale,palettegen=max_colors=${MaxColors}:stats_mode=diff"
-        $palette
-    )
-
-    # Pass 2 - apply it. bayer dithering keeps the file far smaller than
-    # floyd_steinberg on gradient-heavy interior renders.
-    Invoke-Ffmpeg @(
-        '-y', '-i', $clip, '-i', $palette
-        '-lavfi', "$scale [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle"
+        '-vf', "fps=$Fps,scale=${Width}:-2:flags=lanczos"
+        '-c:v', 'libwebp_anim'
+        '-lossless', '0'
+        '-q:v', "$Quality"
+        '-compression_level', '6'
         '-loop', '0'
-        $gif
+        '-an'
+        $webp
     )
 
-    Remove-Item $palette -ErrorAction SilentlyContinue
-
-    $mb = [math]::Round((Get-Item $gif).Length / 1MB, 2)
-    Write-Host "Wrote $gif ($mb MB)" -ForegroundColor Green
-    if ($mb -gt 8) {
-        Write-Warning "Over the 8 MB guideline. Trim the clip, or retry with -Fps 12 -Width 720 -MaxColors 128."
+    $mb = [math]::Round((Get-Item $webp).Length / 1MB, 2)
+    Write-Host "Wrote $webp ($mb MB)" -ForegroundColor Green
+    if ($mb -gt 3) {
+        Write-Warning "Over the 3 MB guideline. Trim the clip, or retry with -Quality 60 -Fps 12 -Width 720."
     }
 }
 
@@ -182,7 +186,7 @@ function Export-Stills {
 # --- Dispatch --------------------------------------------------------------
 switch ($Mode) {
     'Record'  { Start-Recording }
-    'Convert' { Convert-ToGif }
-    'Both'    { Start-Recording; Convert-ToGif }
+    'Convert' { Convert-ToWebp }
+    'Both'    { Start-Recording; Convert-ToWebp }
     'Stills'  { Export-Stills }
 }
