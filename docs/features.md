@@ -31,7 +31,6 @@ Standard first-person walk with mouse look, on Enhanced Input.
 | `IMC_MouseLook` | Mouse look context |
 | `IA_Move` | Movement axis |
 | `IA_Look` / `IA_MouseLook` | Look axes |
-| `IA_Jump` | Jump |
 
 Mouse axis sensitivity is `0.07` with no dead zone and a linear response curve. Gamepad sticks carry a `0.25` dead zone. Touch interface assets (`UI_Thumbstick`, `UI_TouchSimple`, `BPI_TouchInterface`) exist in the project, but the shipping target is desktop and they are not wired into the presentation.
 
