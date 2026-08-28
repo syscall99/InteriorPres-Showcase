@@ -31,7 +31,7 @@ First-person arms and the mannequin rig are Epic Games' Unreal Engine template
 content, used under the Unreal Engine EULA.
 
 Rights to all third-party content remain with their respective authors under
-their original licences. Their appearance in a screenshot is not a grant of any
+their original licences. Their appearance in a captured GIF is not a grant of any
 right to those assets.
 
 ---

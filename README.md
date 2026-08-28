@@ -9,34 +9,17 @@
 ![VRAM](https://img.shields.io/badge/VRAM_budget-4_GB-red)
 ![Scripting](https://img.shields.io/badge/Scripting-Blueprint_only-9d4edd)
 
-> **This is a showcase repository.** It contains no project sources — no `.uproject`, no `Content/`, no `.uasset` files, and no Blueprint graphs. What is here is a written account of how the project is put together, alongside screenshots and walkthrough GIFs of the running build.
+> **This is a showcase repository.** It contains no project sources — no `.uproject`, no `Content/`, no `.uasset` files, and no Blueprint graphs. What is here is a written account of how the project is put together, alongside walkthrough GIFs of the running build.
 
 ---
 
 ## Gallery
 
-![Hero — living room](media/screenshots/01-hero-living-room.jpg)
+Everything below is captured in motion. **There are no still screenshots in this repository by design** — the subject is dynamic lighting, and a static frame cannot show a Lumen bounce resolving or a room swapping in place.
 
-<table>
-  <tr>
-    <td width="50%"><img src="media/screenshots/06-kitchen-wide.jpg" alt="Kitchen"></td>
-    <td width="50%"><img src="media/screenshots/08-dining-wide.jpg" alt="Dining room"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Kitchen</sub></td>
-    <td align="center"><sub>Dining room</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="media/screenshots/12-lighting-golden-hour.jpg" alt="Golden hour"></td>
-    <td width="50%"><img src="media/screenshots/13-lighting-night.jpg" alt="Night, practical lights"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Golden hour — sun near the horizon, colour temperature warming toward 1800 K</sub></td>
-    <td align="center"><sub>Night — the same room lit only by its practicals</sub></td>
-  </tr>
-</table>
+![Living room walkthrough](media/gifs/LivingRoom.gif)
 
-<sub>The full shot list lives in [`media/README.md`](media/README.md).</sub>
+<sub>Nine clips, 720×405, 3–31 MB each — give them a moment to load. The full clip index is in [`media/README.md`](media/README.md).</sub>
 
 ---
 
@@ -57,7 +40,11 @@ Everything is lit dynamically at runtime. There is not a single baked lightmap i
 
 ### Three rooms, three furnishing sets each
 
-![Swapping living-room furnishing sets](media/gifs/room-alternatives-living.gif)
+![Swapping kitchen furnishing sets](media/gifs/Kitchen.gif)
+
+![Swapping dining-room furnishing sets](media/gifs/DiningRoom.gif)
+
+<sub>The living-room equivalent is the clip at the top of this page.</sub>
 
 The kitchen, living room and dining room are each a subclass of a common `BP_SwitchableRoom` actor and each carries three fully dressed alternatives. Selecting one from the on-screen picker swaps the entire room's contents in place.
 
@@ -65,13 +52,21 @@ The alternatives are **pre-merged static meshes** (`SM_Kitchen_Merged_1..3`, `SM
 
 ### Interactive lighting control
 
-![Light controller](media/gifs/light-controller.gif)
+![Room lights](media/gifs/Room_Lights.gif)
 
 Walking into a lighting trigger volume raises a **Press L** prompt. Accepting it opens a light controller panel that hands the viewer direct control over the room's practicals. Because the scene is fully dynamic with Lumen GI, changing a light does not just change the light — the bounce, the colour cast on the ceiling and the reflections in the glass and metal all resolve in the same frame.
 
+The kitchen fixtures are wired the same way and are the clearest demonstration of that bounce, because each throws light onto a small, close surface:
+
+![Extractor hood light](media/gifs/Hood_Light.gif)
+
+![Under-cabinet lights](media/gifs/UnderCapinet_Lights.gif)
+
+<sub>Extractor hood light, and the under-cabinet strip washing the worktop.</sub>
+
 ### Day/night cycle
 
-![Day/night cycle](media/gifs/day-night-cycle.gif)
+![Day/night cycle](media/gifs/DayNight_Cycle.gif)
 
 `BP_DayNightCycle` drives the directional light through a full solar cycle. A few deliberate design decisions sit behind it:
 
@@ -82,19 +77,15 @@ Walking into a lighting trigger volume raises a **Press L** prompt. Accepting it
 
 ### Doors and prompts
 
-![Door interaction](media/gifs/door-interaction.gif)
+![Door interaction](media/gifs/Door.gif)
 
 Doors are interactive actors with a **Press E** proximity prompt. Prompt widgets are icon-driven rather than text-driven, so the presentation reads the same regardless of the viewer's language.
 
 ### Intro and audio
 
+![Intro logo card](media/gifs/Logo_PopUp.gif)
+
 The build opens on a logo card driven from the player controller chain (`BP_FirstPersonGameMode` → `BP_FirstPersonPlayerController` → `WBP_IntroLogo`), over a looping piano score. A dedicated exit actor closes the presentation cleanly.
-
----
-
-## Full walkthrough
-
-![Full walkthrough](media/gifs/walkthrough-full.gif)
 
 ---
 
@@ -192,7 +183,7 @@ Notes on what turned out to be load-bearing despite looking like template leftov
 | [`docs/rendering.md`](docs/rendering.md) | Lighting model, Lumen/Nanite/Substrate setup, exposure and grading |
 | [`docs/performance.md`](docs/performance.md) | The 4 GB VRAM budget, cvar priority, packaging cuts, fallback plan |
 | [`docs/content-pipeline.md`](docs/content-pipeline.md) | Content prune, reorganisation, merged room variants |
-| [`media/README.md`](media/README.md) | Shot list and capture settings for every image in this repo |
+| [`media/README.md`](media/README.md) | Clip index and capture settings for every GIF in this repo |
 
 ---
 
@@ -224,4 +215,4 @@ Authored work — level design and dressing, all Blueprint logic, lighting, expo
 
 Third-party asset packs are isolated under `Content/ThirdParty/` and are **not redistributed in this repository**: a modular housing kit (doors and frames), a free furniture pack, kitchen props, DAZ carpet scans, and a background building/environment kit. First-person arms and the mannequin rig are Epic's Unreal Engine template content. Rights to all third-party content remain with their respective authors under their original licences.
 
-The screenshots and GIFs in this repository depict the running build and are shared for portfolio purposes.
+The GIFs in this repository depict the running build and are shared for portfolio purposes.
