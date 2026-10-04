@@ -9,7 +9,7 @@
 ![VRAM](https://img.shields.io/badge/VRAM_budget-4_GB-red)
 ![Scripting](https://img.shields.io/badge/Scripting-Blueprint_only-9d4edd)
 
-> **This is a showcase repository.** It contains no project sources — no `.uproject`, no `Content/`, no `.uasset` files, and no Blueprint graphs. What is here is a written account of how the project is put together, alongside walkthrough clips of the running build.
+> **This is a showcase repository.** It contains only a built release of the project and no project sources — no `.uproject`, no `Content/`, no `.uasset` files, and no Blueprint graphs. What is here is a written account of how the project is put together, alongside walkthrough clips of the running build.
 
 ---
 
